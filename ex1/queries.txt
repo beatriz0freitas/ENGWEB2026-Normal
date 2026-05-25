@@ -1,0 +1,33 @@
+1. Quantos jogos estao registados na base de dados?
+
+db.jogos.countDocuments()
+
+2. Quantos jogos pertencem a categoria "Family"?
+
+db.jogos.countDocuments({ category: "Family" })
+
+3. Qual a lista de autores, ordenada alfabeticamente e sem repeticoes?
+
+db.jogos.aggregate([
+  { $unwind: "$autores" },
+  { $group: { _id: "$autores.id", nome: { $first: "$autores.name" } } },
+  { $sort: { nome: 1 } },
+  { $project: { _id: 0, id: "$_id", nome: 1 } }
+])
+
+4. Qual a distribuicao de jogos por ano de lancamento?
+
+db.jogos.aggregate([
+  { $group: { _id: "$year", total: { $sum: 1 } } },
+  { $sort: { _id: 1 } },
+  { $project: { _id: 0, ano: "$_id", total: 1 } }
+])
+
+5. Qual a distribuicao de jogos por editora?
+
+db.jogos.aggregate([
+  { $unwind: "$editoras" },
+  { $group: { _id: "$editoras.id", editora: { $first: "$editoras.name" }, total: { $sum: 1 } } },
+  { $sort: { editora: 1 } },
+  { $project: { _id: 0, id: "$_id", editora: 1, total: 1 } }
+])

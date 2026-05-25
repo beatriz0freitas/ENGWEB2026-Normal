@@ -1,0 +1,47 @@
+#!/usr/bin/env node
+
+const app = require("../app");
+const debug = require("debug")("ex1:server");
+const http = require("http");
+
+const port = normalizarPorta(process.env.PORT || "17000");
+app.set("port", port);
+
+const server = http.createServer(app);
+
+server.listen(port);
+server.on("error", erroServidor);
+server.on("listening", servidorLigado);
+
+function normalizarPorta(valor) {
+  const porta = parseInt(valor, 10);
+
+  if (Number.isNaN(porta)) return valor;
+  if (porta >= 0) return porta;
+  return false;
+}
+
+function erroServidor(error) {
+  if (error.syscall !== "listen") throw error;
+
+  const bind = typeof port === "string" ? `Pipe ${port}` : `Port ${port}`;
+
+  switch (error.code) {
+    case "EACCES":
+      console.error(`${bind} requer privilegios elevados`);
+      process.exit(1);
+      break;
+    case "EADDRINUSE":
+      console.error(`${bind} ja esta em uso`);
+      process.exit(1);
+      break;
+    default:
+      throw error;
+  }
+}
+
+function servidorLigado() {
+  const addr = server.address();
+  const bind = typeof addr === "string" ? `pipe ${addr}` : `port ${addr.port}`;
+  debug(`Listening on ${bind}`);
+}
