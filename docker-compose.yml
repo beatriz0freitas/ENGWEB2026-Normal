@@ -1,0 +1,51 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: engweb2026-normal-mongodb
+    volumes:
+      - mongo-data:/data/db
+      - ./datasets:/datasets:ro
+      - ./init-mongo.sh:/docker-entrypoint-initdb.d/init-mongo.sh:ro
+
+  api-jogos:
+    build: ./ex1
+    container_name: engweb2026-normal-api-jogos
+    ports:
+      - "17000:17000"
+    environment:
+      PORT: 17000
+      DATABASE: jogostabuleiro
+      COLLECTION: jogos
+      MONGODB_URI: mongodb://mongodb:27017/jogostabuleiro
+    depends_on:
+      - mongodb
+
+  api-livros:
+    build: ./ex2/api
+    container_name: engweb2026-normal-api-livros
+    ports:
+      - "19020:19020"
+    environment:
+      PORT: 19020
+      DATABASE: leituras
+      COLLECTION: livros
+      MONGODB_URI: mongodb://mongodb:27017/leituras
+    depends_on:
+      - mongodb
+
+  frontend-livros:
+    build:
+      context: .
+      dockerfile: ex2/frontend/Dockerfile
+    container_name: engweb2026-normal-frontend-livros
+    ports:
+      - "19021:80"
+    depends_on:
+      - api-livros
+
+networks:
+  default:
+    driver: bridge
+
+volumes:
+  mongo-data:
